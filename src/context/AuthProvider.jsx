@@ -21,7 +21,7 @@ export default function AuthProvider({ children }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // 2) Cargar el perfil (nombre y rol) cuando cambia el usuario
+  // 2) Cargar el perfil (nombre, rol y departamento) cuando cambia el usuario
   useEffect(() => {
     if (!userId) return;
 
@@ -29,7 +29,7 @@ export default function AuthProvider({ children }) {
 
     supabase
       .from("perfiles")
-      .select("id, nombre, rol")
+      .select("id, nombre, rol, departamento_id, departamento:departamentos (nombre)")
       .eq("id", userId)
       .single()
       .then(({ data, error }) => {
@@ -51,6 +51,8 @@ export default function AuthProvider({ children }) {
     user,
     perfil: perfilActual,
     esAdmin: perfilActual?.rol === "admin",
+    // Funcionario de un departamento del ayuntamiento (perfil.departamento_id)
+    esFuncionario: perfilActual?.rol === "funcionario",
     cerrarSesion: () => supabase.auth.signOut(),
   };
 

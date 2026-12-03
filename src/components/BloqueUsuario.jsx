@@ -6,12 +6,16 @@ import { useAuth } from "../context/useAuth";
 // Si no hay sesión muestra "Iniciar sesión" y "Registrarme". Mientras carga no muestra nada.
 // variante: "barra" (como se ve en el encabezado de las otras páginas) o "panel" (panel del mapa)
 export default function BloqueUsuario({ variante = "barra" }) {
-  const { user, perfil, cargando, cerrarSesion, esAdmin } = useAuth();
+  const { user, perfil, cargando, cerrarSesion, esAdmin, esFuncionario } = useAuth();
   const nombre = perfil?.nombre || user?.email || "";
   const navigate = useNavigate();
-  // Si ya estamos en el panel de admin no tiene caso mostrar el botón "Panel"
+  // Panel que le toca según su rol (los ciudadanos no tienen)
+  let rutaPanel = null;
+  if (esAdmin) rutaPanel = "/admin";
+  else if (esFuncionario) rutaPanel = "/funcionario";
+  // Si ya estamos en el panel no tiene caso mostrar el botón "Panel"
   const { pathname } = useLocation();
-  const enPanel = pathname === "/admin";
+  const enPanel = pathname === rutaPanel;
 
   // Al salir volvemos al mapa; replace evita regresar con "atrás" a una página de admin
   async function salir() {
@@ -98,9 +102,9 @@ export default function BloqueUsuario({ variante = "barra" }) {
           {nombre.charAt(0).toUpperCase()}
         </span>
         <span className="hidden truncate sm:inline">Hola, {nombre}</span>
-        {esAdmin && !enPanel && (
+        {rutaPanel && !enPanel && (
           <Link
-            to="/admin"
+            to={rutaPanel}
             className="rounded-lg px-3 py-1.5 font-medium text-marca-700 hover:bg-marca-50"
           >
             Panel

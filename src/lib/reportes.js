@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient";
+import { COLUMNAS_SOLICITUD } from "./funcionarios";
 
 // Columnas que necesita el mapa. lat y lng son columnas calculadas en la base
 // de datos, así no hay que decodificar el punto de PostGIS en el cliente.
@@ -25,14 +26,25 @@ export function cargarReportesMapa() {
 }
 
 // Un reporte con su historial, de la más antigua a la más reciente.
-// Los admins lo leen de la tabla (datos exactos); los demás, de la vista pública.
-export function cargarReporte(id, esAdmin = false) {
-  return supabase
-    .from(esAdmin ? "reportes" : "reportes_publicos")
-    .select(`${COLUMNAS_REPORTE}, direccion, actualizaciones (id, estado, comentario, created_at)`)
+// Admins y funcionarios lo leen de la tabla (datos exactos, departamento y
+// solicitudes); los demás, de la vista pública.
+export function cargarReporte(id, leerTabla = false) {
+  let columnas = `${COLUMNAS_REPORTE}, direccion, actualizaciones (id, estado, comentario, created_at)`;
+  // La vista pública no tiene estas columnas, por eso solo se piden de la tabla.
+  // Las solicitudes van de la más nueva a la más vieja.
+  if (leerTabla) {
+    columnas += `, departamento_id, departamento:departamentos (nombre), solicitudes (${COLUMNAS_SOLICITUD})`;
+  }
+
+  let consulta = supabase
+    .from(leerTabla ? "reportes" : "reportes_publicos")
+    .select(columnas)
     .eq("id", id)
-    .order("created_at", { referencedTable: "actualizaciones" })
-    .maybeSingle();
+    .order("created_at", { referencedTable: "actualizaciones" });
+  if (leerTabla) {
+    consulta = consulta.order("created_at", { referencedTable: "solicitudes", ascending: false });
+  }
+  return consulta.maybeSingle();
 }
 
 //diccionario de estados, con el color de su etiqueta.
@@ -58,14 +70,37 @@ export function urlFoto(fotoPath) {
 // Lista de estados en orden, para los <select> del panel
 export const LISTA_ESTADOS = Object.keys(ESTADOS);
 
-// Todos los reportes, los más recientes primero. Si se pasa estado, se filtra.
-export function cargarReportesAdmin(estado) {
+// Filtra por estado. "abiertos" = todos menos resueltos y rechazados.
+function filtrarEstado(consulta, estado) {
+  if (estado === "abiertos") return consulta.not("estado", "in", "(resuelto,rechazado)");
+  if (estado) return consulta.eq("estado", estado);
+  return consulta;
+}
+
+// Todos los reportes, los más recientes primero. Si se pasa estado o
+// departamento, se filtra. departamento "sin" = los que no tienen departamento.
+export function cargarReportesAdmin(estado, departamento) {
   let consulta = supabase
     .from("reportes")
-    .select(COLUMNAS_REPORTE)
+    .select(`${COLUMNAS_REPORTE}, departamento:departamentos (nombre)`)
     .order("created_at", { ascending: false });
-  if (estado) consulta = consulta.eq("estado", estado);
+  consulta = filtrarEstado(consulta, estado);
+  if (departamento === "sin") consulta = consulta.is("departamento_id", null);
+  else if (departamento) consulta = consulta.eq("departamento_id", departamento);
   return consulta;
+}
+
+// Reportes de un departamento, para el panel del funcionario.
+// Se trae el estado de sus solicitudes para marcar las que esperan aprobación.
+// El filtro por departamento_id hace falta porque el funcionario también
+// puede leer los reportes que él mismo hizo como ciudadano.
+export function cargarReportesDepartamento(departamentoId, estado) {
+  let consulta = supabase
+    .from("reportes")
+    .select(`${COLUMNAS_REPORTE}, direccion, solicitudes (estado)`)
+    .eq("departamento_id", departamentoId)
+    .order("created_at", { ascending: false });
+  return filtrarEstado(consulta, estado);
 }
 
 // Fecha y hora en formato corto, ej: "8 nov 2026, 10:30"

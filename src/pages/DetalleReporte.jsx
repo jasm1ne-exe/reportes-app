@@ -4,6 +4,10 @@ import { LoaderCircle, MapPin } from "lucide-react";
 
 import EtiquetaEstado from "../components/EtiquetaEstado";
 import FormularioActualizacion from "../components/FormularioActualizacion";
+import AccionesFuncionario from "../components/AccionesFuncionario";
+import CambiarDepartamento from "../components/CambiarDepartamento";
+import TarjetaSolicitud from "../components/TarjetaSolicitud";
+import { cargarDepartamentos } from "../lib/funcionarios";
 import HistorialReporte from "../components/HistorialReporte";
 import VolverAlMapa from "../components/ui/VolverAlMapa";
 import { useAuth } from "../context/useAuth";
@@ -29,11 +33,21 @@ export default function DetalleReporte() {
   const [error, setError] = useState(false);
   // Se incrementa tras publicar una actualización para volver a cargar el reporte
   const [version, setVersion] = useState(0);
-  const { esAdmin } = useAuth();
+  const { esAdmin, esFuncionario, perfil } = useAuth();
+  // Admins y funcionarios leen la tabla (con departamento y solicitudes)
+  const leerTabla = esAdmin || esFuncionario;
+  const [departamentos, setDepartamentos] = useState([]);
 
   useEffect(() => {
     let cancelado = false;
-    cargarReporte(id, esAdmin).then(({ data, error }) => {
+
+    async function cargar() {
+      let { data, error } = await cargarReporte(id, leerTabla);
+      // Un funcionario no puede leer de la tabla los reportes de otros
+      // departamentos; esos los ve igual que cualquier persona.
+      if (!error && !data && esFuncionario) {
+        ({ data, error } = await cargarReporte(id, false));
+      }
       if (cancelado) return;
       if (error?.code === "22P02") return setReporte(null); // id que no es uuid
       if (error) {
@@ -42,11 +56,19 @@ export default function DetalleReporte() {
         return;
       }
       setReporte(data);
-    });
+    }
+
+    cargar();
     return () => {
       cancelado = true;
     };
-  }, [id, version, esAdmin]);
+  }, [id, version, leerTabla, esFuncionario]);
+
+  // El admin necesita la lista de departamentos para reasignar
+  useEffect(() => {
+    if (!esAdmin) return;
+    cargarDepartamentos().then(({ data }) => setDepartamentos(data ?? []));
+  }, [esAdmin]);
 
   if (error) return <Mensaje>No se pudo cargar el reporte.</Mensaje>;
   if (reporte === undefined) {
@@ -60,6 +82,12 @@ export default function DetalleReporte() {
 
   const foto = urlFoto(reporte.foto_path);
   const color = reporte.categoria?.color ?? COLOR_SIN_CATEGORIA;
+  // ¿El funcionario que lo ve es del departamento al que está asignado?
+  const esDeMiDepartamento =
+    esFuncionario && reporte.departamento_id && reporte.departamento_id === perfil?.departamento_id;
+  const recargar = () => setVersion((v) => v + 1);
+  // Solicitud del funcionario esperando respuesta (solo viene si se leyó la tabla)
+  const solicitudPendiente = reporte.solicitudes?.find((s) => s.estado === "pendiente");
 
   return (
     <div className="px-4 py-6">
@@ -81,6 +109,12 @@ export default function DetalleReporte() {
                 </span>
               )}
             </div>
+            {/* Solo admins y funcionarios reciben el departamento */}
+            {"departamento_id" in reporte && (
+              <p className="text-xs text-slate-600">
+                Departamento: {reporte.departamento?.nombre ?? "sin asignar"}
+              </p>
+            )}
           </header>
 
           {foto && (
@@ -110,10 +144,38 @@ export default function DetalleReporte() {
             titulo="Seguimiento"
           />
 
+          {esDeMiDepartamento && (
+            <AccionesFuncionario reporte={reporte} onCambio={recargar} />
+          )}
+
+          {esAdmin && solicitudPendiente && (
+            <section className="space-y-2 border-t border-slate-200 pt-4">
+              <h2 className="text-sm font-semibold">Solicitud del funcionario</h2>
+              <TarjetaSolicitud
+                solicitud={solicitudPendiente}
+                puedeResolver
+                departamentos={departamentos}
+                onResuelto={recargar}
+              />
+            </section>
+          )}
+
+          {esAdmin && (
+            <CambiarDepartamento
+              // key: si el departamento cambia (ej. al aprobar una devolución) el select se reinicia
+              key={reporte.departamento_id ?? "sin"}
+              reporte={reporte}
+              departamentos={departamentos}
+              onCambiado={recargar}
+            />
+          )}
+
           {esAdmin && (
             <FormularioActualizacion
+              // key: tras aprobar una solicitud el estado cambia y el select se reinicia
+              key={reporte.estado}
               reporte={reporte}
-              onPublicado={() => setVersion((v) => v + 1)}
+              onPublicado={recargar}
             />
           )}
         </article>
