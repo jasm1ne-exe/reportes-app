@@ -1,0 +1,11 @@
+{
+  // Nombre del proyecto en Cloudflare (sale en la URL)
+  "name": "senalamx",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    // Carpeta que genera "npm run build"
+    "directory": "./dist",
+    // Cualquier ruta (/login, /admin...) carga la app de React
+    "not_found_handling": "single-page-application"
+  }
+}

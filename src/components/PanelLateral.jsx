@@ -30,11 +30,7 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
             desde sm vuelven a ir uno debajo del otro */}
         <span className="flex min-w-0 items-baseline gap-1.5 sm:block">
           <h1 className="truncate text-sm leading-snug font-bold sm:overflow-visible sm:text-[17px] sm:leading-tight sm:whitespace-normal lg:text-[19px]">
-            {/* En celular va el título corto para que quepa en un renglón */}
-            <span className="sm:hidden">Reportes ciudadanos</span>
-            <span className="hidden sm:inline">
-              Sistema web de gestion y monitoreo de reportes ciudadanos
-            </span>
+            SeñalaMX
           </h1>
           <span className="shrink-0 text-[11px] font-semibold tracking-wide text-slate-500 sm:block sm:text-[13px]">
             MGD, JAL
