@@ -23,7 +23,7 @@ const ACCIONES = [
     id: "cierre",
     texto: "Solicitar cierre",
     icono: CircleCheck,
-    ayuda: "Manda evidencia del trabajo terminado: una foto, un folio interno o los dos. El admin la revisa antes de cerrar el reporte.",
+    ayuda: "Manda una foto del trabajo terminado como evidencia. El admin la revisa antes de cerrar el reporte.",
     placeholder: "Ej: Se reemplazó la luminaria",
   },
   {
@@ -47,7 +47,6 @@ const ACCIONES = [
 export default function AccionesFuncionario({ reporte, onCambio }) {
   const [accion, setAccion] = useState(null); // null = no se ha elegido
   const [comentario, setComentario] = useState("");
-  const [folioInterno, setFolioInterno] = useState("");
   const [foto, setFoto] = useState(null); // { archivo, preview } o null
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
@@ -84,8 +83,8 @@ export default function AccionesFuncionario({ reporte, onCambio }) {
     setError(null);
 
     if (comentario.trim().length < 3) return setError("Escribe un comentario.");
-    if (accion === "cierre" && !foto && !folioInterno.trim()) {
-      return setError("Para pedir el cierre agrega una foto o un folio interno.");
+    if (accion === "cierre" && !foto) {
+      return setError("Para pedir el cierre agrega una foto de evidencia.");
     }
 
     setEnviando(true);
@@ -105,7 +104,7 @@ export default function AccionesFuncionario({ reporte, onCambio }) {
           return setError("No se pudo subir la foto. Intenta de nuevo.");
         }
       }
-      respuesta = await crearSolicitud(reporte.id, accion, comentario.trim(), fotoPath, folioInterno.trim());
+      respuesta = await crearSolicitud(reporte.id, accion, comentario.trim(), fotoPath);
     }
 
     setEnviando(false);
@@ -117,7 +116,6 @@ export default function AccionesFuncionario({ reporte, onCambio }) {
 
     setAccion(null);
     setComentario("");
-    setFolioInterno("");
     setFoto(null);
     onCambio();
   }
@@ -180,18 +178,6 @@ export default function AccionesFuncionario({ reporte, onCambio }) {
 
           {accion === "cierre" && (
             <>
-              <Campo id="folio-interno" etiqueta="Folio interno u orden de trabajo">
-                <input
-                  id="folio-interno"
-                  type="text"
-                  value={folioInterno}
-                  onChange={(e) => setFolioInterno(e.target.value)}
-                  maxLength={50}
-                  placeholder="Ej: OT-2026-0451"
-                  className={claseControl}
-                />
-              </Campo>
-
               {foto ? (
                 <div className="flex items-center gap-3">
                   <img src={foto.preview} alt="Vista previa de la evidencia" className="h-16 w-16 rounded-lg object-cover" />
@@ -208,7 +194,7 @@ export default function AccionesFuncionario({ reporte, onCambio }) {
               ) : (
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-600 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-marca-500">
                   <ImagePlus className="h-4 w-4" />
-                  <span>Agregar foto de evidencia</span>
+                  <span>Agregar foto de evidencia (obligatoria)</span>
                   <input type="file" accept="image/*" onChange={handleFoto} disabled={enviando} className="sr-only" />
                 </label>
               )}
