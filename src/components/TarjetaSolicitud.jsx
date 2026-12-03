@@ -101,6 +101,13 @@ export default function TarjetaSolicitud({ solicitud, reporte, puedeResolver = f
 
       {puedeResolver && pendiente && (
         <div className="space-y-2 border-t border-slate-200 pt-3">
+          {/* Al aprobar un cierre la foto se vuelve pública: que el admin lo sepa antes */}
+          {solicitud.tipo === "cierre" && solicitud.foto_path && (
+            <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+              Si apruebas, esta foto se mostrará al público como “Así quedó”. Revisa que no se vean
+              caras, placas de autos ni datos personales.
+            </p>
+          )}
           {solicitud.tipo === "devolucion" && (
             <select value={departamento} onChange={(e) => setDepartamento(e.target.value)} className={claseControl}>
               <option value="">Reasignar a…</option>

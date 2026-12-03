@@ -7,6 +7,7 @@ import FormularioActualizacion from "../components/FormularioActualizacion";
 import AccionesFuncionario from "../components/AccionesFuncionario";
 import CambiarDepartamento from "../components/CambiarDepartamento";
 import TarjetaSolicitud from "../components/TarjetaSolicitud";
+import FotoResolucion from "../components/FotoResolucion";
 import { cargarDepartamentos } from "../lib/funcionarios";
 import HistorialReporte from "../components/HistorialReporte";
 import VolverAlMapa from "../components/ui/VolverAlMapa";
@@ -137,6 +138,8 @@ export default function DetalleReporte() {
               {reporte.direccion}
             </p>
           )}
+
+          <FotoResolucion reporte={reporte} />
 
           <HistorialReporte
             reporte={reporte}

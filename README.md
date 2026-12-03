@@ -29,14 +29,14 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - **Departamentos del ayuntamiento** (Obras Públicas, Alumbrado Público, Limpia, Agua Potable, Vialidad, Parques y Jardines): cada categoría tiene un departamento y el reporte se asigna solo al crearse. Los de la categoría *Otro* los asigna el admin.
 - **Panel del funcionario** (`/funcionario`): lista de los reportes de su departamento, con filtro por estado y aviso de los que esperan aprobación. Desde el detalle del reporte puede:
   - **Publicar un avance**: el reporte pasa a *en proceso* y el ciudadano ve el comentario.
-  - **Solicitar el cierre** con una **foto** del trabajo terminado como evidencia (obligatoria).
+  - **Solicitar el cierre** con una **foto** del trabajo terminado como evidencia (obligatoria). Si el admin la aprueba, esa foto se muestra al público como **"Así quedó"** en el detalle del reporte y en `/seguimiento`.
   - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
   - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
 - **Panel administrativo** (`/admin`) con tres pestañas:
   - **Reportes**: lista con filtros por estado y por departamento. En el detalle se reasigna el departamento y se modera el reporte (marcarlo *en revisión* o rechazarlo). Si el reporte no tiene departamento, el admin lo atiende completo: cambia cualquier estado y publica respuestas.
   - **Solicitudes**: bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar.
   - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
-- Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios.
+- Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios; la única que se vuelve pública es la del cierre aprobado de un reporte resuelto.
 
 ## Roles
 

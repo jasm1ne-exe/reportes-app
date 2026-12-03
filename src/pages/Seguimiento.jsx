@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { LoaderCircle, MapPin, Search } from "lucide-react";
 
 import EtiquetaEstado from "../components/EtiquetaEstado";
+import FotoResolucion from "../components/FotoResolucion";
 import HistorialReporte from "../components/HistorialReporte";
 import Boton from "../components/ui/Boton";
 import VolverAlMapa from "../components/ui/VolverAlMapa";
@@ -167,6 +168,8 @@ function ResultadoFolio({ reporte }) {
           {reporte.direccion}
         </p>
       )}
+
+      <FotoResolucion reporte={reporte} />
 
       <HistorialReporte
         reporte={reporte}
