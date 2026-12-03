@@ -33,7 +33,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
   - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
   - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
 - **Panel administrativo** (`/admin`) con tres pestañas:
-  - **Reportes**: lista con filtros por estado y por departamento. En el detalle se cambia el estado, se publican respuestas y se reasigna el departamento.
+  - **Reportes**: lista con filtros por estado y por departamento. En el detalle se reasigna el departamento y se modera el reporte (marcarlo *en revisión* o rechazarlo). Si el reporte no tiene departamento, el admin lo atiende completo: cambia cualquier estado y publica respuestas.
   - **Solicitudes**: bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar.
   - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
 - Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios.
@@ -45,7 +45,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 | Ciudadano sin cuenta | Ver el mapa, enviar reportes y consultar su folio |
 | Ciudadano con cuenta | Lo anterior, y sus reportes quedan ligados a su cuenta |
 | Funcionario | Ver los reportes de su departamento en `/funcionario`, publicar avances y mandar solicitudes de cierre (con evidencia), rechazo o devolución |
-| Administrador | Entrar al panel `/admin`, cambiar estados, publicar respuestas, reasignar departamentos, aprobar solicitudes y asignar roles |
+| Administrador | Entrar al panel `/admin`, reasignar departamentos, aprobar o rechazar las solicitudes de los funcionarios y asignar roles. En los reportes **con departamento** solo modera: marcarlos *en revisión* o rechazarlos; el avance y el cierre son del funcionario. Los reportes **sin departamento** los atiende completos |
 
 Los permisos no dependen solo de la interfaz: la base de datos los revisa con Row Level Security y con funciones de Postgres (`publicar_avance`, `crear_solicitud`, `resolver_solicitud`, `cambiar_rol`...). Por ejemplo, un funcionario no puede marcar un reporte como resuelto ni siquiera desde la consola del navegador.
 
