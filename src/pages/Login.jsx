@@ -9,13 +9,16 @@ import TarjetaAcceso from "../components/ui/TarjetaAcceso";
 import { claseControl } from "../components/ui/clases";
 
 export default function Login() {
-  const { user } = useAuth();
+  const { user, cargandoPerfil, esFuncionario } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
 
-  if (user) return <Navigate to="/" replace />;
+  // Ya con sesión (y perfil cargado): el funcionario va a sus reportes, los demás al mapa
+  if (user && !cargandoPerfil) {
+    return <Navigate to={esFuncionario ? "/funcionario" : "/"} replace />;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();

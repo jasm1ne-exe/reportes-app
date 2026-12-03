@@ -10,6 +10,8 @@ import NuevaContrasena from "./pages/NuevaContrasena";
 import DetalleReporte from "./pages/DetalleReporte";
 import Admin from "./pages/Admin";
 import Seguimiento from "./pages/Seguimiento";
+import RutaFuncionario from "./components/RutaFuncionario";
+import PanelFuncionario from "./pages/PanelFuncionario";
 
 export default function App() {
   // En el mapa ("/") no va el encabezado porque ahí se usa el panel lateral
@@ -31,6 +33,7 @@ export default function App() {
           <Route path="/reporte/:id" element={<DetalleReporte />} />
           <Route path="/seguimiento" element={<Seguimiento />} />
           <Route path="/admin" element={<RutaAdmin><Admin /></RutaAdmin>} />
+          <Route path="/funcionario" element={<RutaFuncionario><PanelFuncionario /></RutaFuncionario>} />
         </Routes>
       </main>
     </div>

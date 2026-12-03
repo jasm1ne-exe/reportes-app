@@ -12,7 +12,11 @@ import FiltroCategorias from "./FiltroCategorias";
 // En lg la fila de filtros es minmax(0,1fr): toma el espacio que sobra y si no alcanza
 // hace scroll por dentro, así "Reportar" y el usuario siempre se ven abajo.
 export default function PanelLateral({ categorias, filtro, onCambiarFiltro, formAbierto, onReportar, oculto }) {
-  const { esAdmin } = useAuth();
+  const { esAdmin, esFuncionario } = useAuth();
+  // Botón al panel según el rol: admin -> /admin, funcionario -> /funcionario
+  let enlacePanel = null;
+  if (esAdmin) enlacePanel = { to: "/admin", texto: "Panel de administración" };
+  else if (esFuncionario) enlacePanel = { to: "/funcionario", texto: "Reportes de mi departamento" };
 
   return (
     // oculto: en escritorio (lg) el panel se esconde; en celular y tablet no cambia nada
@@ -44,11 +48,11 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
       {/* Usuario */}
       <div className="flex min-w-0 items-center gap-1 self-center justify-self-end [grid-area:usuario] lg:block lg:justify-self-stretch">
         {/* En celular el botón de admin es solo un ícono aquí arriba, junto al avatar */}
-        {esAdmin && (
+        {enlacePanel && (
           <Link
-            to="/admin"
-            title="Panel de administración"
-            aria-label="Panel de administración"
+            to={enlacePanel.to}
+            title={enlacePanel.texto}
+            aria-label={enlacePanel.texto}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-marca-50 text-marca-700 hover:bg-marca-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500 sm:hidden"
           >
             <LayoutDashboard className="h-5 w-5" />
@@ -66,13 +70,13 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
         }`}
       >
         {/* Botón ancho del panel de admin (desde tablet; en celular está el ícono de arriba) */}
-        {esAdmin && (
+        {enlacePanel && (
           <Link
-            to="/admin"
+            to={enlacePanel.to}
             className="mb-2 hidden min-h-10 text-sm sm:flex sm:text-base lg:mb-3 lg:min-h-11 items-center gap-2 rounded-xl bg-marca-50 px-3 font-semibold text-marca-700 hover:bg-marca-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-500"
           >
             <LayoutDashboard className="h-5 w-5" />
-            Panel de administración
+            {enlacePanel.texto}
           </Link>
         )}
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Send, X } from "lucide-react";
-import imageCompression from "browser-image-compression";
 import { supabase } from "../lib/supabaseClient";
 import { COLUMNAS_REPORTE } from "../lib/reportes";
+import { subirFoto, validarFoto } from "../lib/fotos";
 import Boton from "./ui/Boton";
 import Campo from "./ui/Campo";
 import { claseControl } from "./ui/clases";
@@ -44,40 +44,14 @@ export default function FormularioReporte({
     event.target.value = "";
     if (!archivo) return;
 
-    if (!archivo.type.startsWith("image/")) {
-      setAlerta({ tipo: "error", mensaje: "El archivo debe ser una imagen." });
-      return;
-    }
-
-    if (archivo.size > 15 * 1024 * 1024) {
-      setAlerta({
-        tipo: "error",
-        mensaje: "La imagen es demasiado grande (máximo 15 MB).",
-      });
+    const errorFoto = validarFoto(archivo);
+    if (errorFoto) {
+      setAlerta({ tipo: "error", mensaje: errorFoto });
       return;
     }
 
     setAlerta(null);
     setFoto({ archivo, preview: URL.createObjectURL(archivo) });
-  }
-
-  async function subirFoto() {
-    // Recomprimir también elimina los metadatos EXIF (incluido el GPS)
-    const comprimida = await imageCompression(foto.archivo, {
-      maxSizeMB: 1,
-      maxWidthOrHeight: 1600,
-      fileType: "image/webp",
-      useWebWorker: true,
-    });
-
-    // La política del bucket solo permite subir dentro de "reportes/"
-    const ruta = `reportes/${crypto.randomUUID()}.webp`;
-    const { error } = await supabase.storage
-      .from("fotos-reportes")
-      .upload(ruta, comprimida, { contentType: "image/webp" });
-
-    if (error) throw error;
-    return ruta;
   }
 
   async function handleSubmit(event) {
@@ -109,7 +83,8 @@ export default function FormularioReporte({
     if (foto) {
       setEnviando("foto");
       try {
-        fotoPath = await subirFoto();
+        // La política del bucket solo permite subir dentro de "reportes/"
+        fotoPath = await subirFoto(foto.archivo, "fotos-reportes", "reportes");
       } catch (err) {
         console.error(err);
         setEnviando(false);
