@@ -23,7 +23,7 @@ const ACCIONES = [
     id: "cierre",
     texto: "Solicitar cierre",
     icono: CircleCheck,
-    ayuda: "Manda una foto del trabajo terminado como evidencia. El admin la revisa antes de cerrar el reporte.",
+    ayuda: "Manda una foto del trabajo terminado como evidencia. El admin la revisa antes de cerrar el reporte y, si la aprueba, el ciudadano la verá como “Así quedó”.",
     placeholder: "Ej: Se reemplazó la luminaria",
   },
   {
