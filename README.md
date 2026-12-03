@@ -1,11 +1,11 @@
 # SeñalaMX
 ### Sistema web de gestión y monitoreo de reportes ciudadanos
 
-Aplicación web para que los habitantes de un municipio reporten problemas de la vía pública (baches, alumbrado, basura, fugas de agua, etc.) marcando el punto exacto en un mapa. El personal municipal puede revisar los reportes, cambiar su estado y publicar respuestas.
+Aplicación web para que los habitantes de un municipio reporten problemas de la vía pública (baches, alumbrado, basura, fugas de agua, etc.) marcando el punto exacto en un mapa. Cada reporte se asigna al departamento del ayuntamiento que le corresponde; los funcionarios de ese departamento le dan seguimiento y, para cerrarlo, mandan evidencia que un administrador aprueba.
 
 El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, aunque puede usarse en cualquier municipio.
 
-> Estado: en desarrollo. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas y administrar reportes desde el panel admin.
+> Estado: en desarrollo. Ya se pueden crear reportes desde el mapa, consultarlos con su folio, gestionar cuentas, atender reportes por departamento y administrarlo todo desde el panel admin.
 
 ## Demo
 
@@ -26,8 +26,17 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - Página de detalle de cada reporte con su **historial** de cambios y los comentarios del municipio.
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
 - Los reportes se pueden enviar **con o sin cuenta**; si hay sesión, el reporte queda asociado al usuario.
-- Panel administrativo protegido para cambiar el estado de los reportes y publicar respuestas.
-- Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS).
+- **Departamentos del ayuntamiento** (Obras Públicas, Alumbrado Público, Limpia, Agua Potable, Vialidad, Parques y Jardines): cada categoría tiene un departamento y el reporte se asigna solo al crearse. Los de la categoría *Otro* los asigna el admin.
+- **Panel del funcionario** (`/funcionario`): lista de los reportes de su departamento, con filtro por estado y aviso de los que esperan aprobación. Desde el detalle del reporte puede:
+  - **Publicar un avance**: el reporte pasa a *en proceso* y el ciudadano ve el comentario.
+  - **Solicitar el cierre** con evidencia: una foto, un folio interno (orden de trabajo) o los dos.
+  - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
+  - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
+- **Panel administrativo** (`/admin`) con tres pestañas:
+  - **Reportes**: lista con filtros por estado y por departamento. En el detalle se cambia el estado, se publican respuestas y se reasigna el departamento.
+  - **Solicitudes**: bandeja de lo que mandaron los funcionarios, con la foto de evidencia, para aprobar o rechazar.
+  - **Usuarios**: buscar cuentas y cambiarles el rol (ciudadano, funcionario o admin) y el departamento.
+- Medidas de seguridad y privacidad: en el mapa público se muestran ubicaciones redondeadas a 3 decimales (100 m aprox.); la foto y la dirección solo se muestran cuando el reporte pasa a *en revisión*, *en proceso* o *resuelto*, y los reportes rechazados no aparecen en el mapa. Además, las imágenes se comprimen al subirse para eliminar los metadatos con información sensible (como el GPS). Las fotos de evidencia de los funcionarios van en un bucket privado y solo las ven admins y funcionarios.
 
 ## Roles
 
@@ -35,7 +44,10 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 | --- | --- |
 | Ciudadano sin cuenta | Ver el mapa, enviar reportes y consultar su folio |
 | Ciudadano con cuenta | Lo anterior, y sus reportes quedan ligados a su cuenta |
-| Administrador | Entrar al panel `/admin`, cambiar estados y publicar respuestas |
+| Funcionario | Ver los reportes de su departamento en `/funcionario`, publicar avances y mandar solicitudes de cierre (con evidencia), rechazo o devolución |
+| Administrador | Entrar al panel `/admin`, cambiar estados, publicar respuestas, reasignar departamentos, aprobar solicitudes y asignar roles |
+
+Los permisos no dependen solo de la interfaz: la base de datos los revisa con Row Level Security y con funciones de Postgres (`publicar_avance`, `crear_solicitud`, `resolver_solicitud`, `cambiar_rol`...). Por ejemplo, un funcionario no puede marcar un reporte como resuelto ni siquiera desde la consola del navegador.
 
 ## Tecnologías
 
@@ -45,7 +57,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - [Supabase](https://supabase.com/) (autenticación, base de datos y almacenamiento de imágenes)
 - React Router
 - browser-image-compression
-- Despliegue en [Netlify](https://www.netlify.com/)
+- Despliegue en [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) con Wrangler
 
 ## Cómo correrlo localmente
 
@@ -64,7 +76,17 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
    VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
    ```
 
-3. Inicia el servidor de desarrollo:
+3. Prepara la base de datos: en Supabase › SQL Editor ejecuta, **uno por uno y en orden**, los archivos de `supabase/migrations/` (el nombre empieza con la fecha). `20261203000000_rol_funcionario.sql` tiene que ir solo, antes de `20261203000001_departamentos_y_solicitudes.sql`, porque Postgres no deja usar un valor nuevo de un enum en la misma ejecución en que se crea.
+
+4. Crea el primer admin: regístrate en la app y luego ejecuta en el SQL Editor:
+
+   ```sql
+   update public.perfiles set rol = 'admin' where id = '<uuid del usuario>';
+   ```
+
+   Los demás roles (admins y funcionarios) ya se pueden asignar desde la pestaña **Usuarios** del panel.
+
+5. Inicia el servidor de desarrollo:
 
    ```bash
    npm run dev
@@ -76,10 +98,10 @@ Otros comandos: `npm run build` (genera la versión final en `dist/`), `npm run 
 
 ```
 src/
-├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, DetalleReporte, Seguimiento...
-├── components/   # Mapa, formularios, marcadores, filtro, historial y componentes de UI
+├── pages/        # Pantallas: Inicio (mapa), Login, Registro, Admin, PanelFuncionario, DetalleReporte, Seguimiento...
+├── components/   # Mapa, formularios, marcadores, filtro, historial, solicitudes, usuarios y componentes de UI
 ├── context/      # Manejo de la sesión del usuario (AuthProvider)
-└── lib/          # Cliente de Supabase y funciones para los reportes
+└── lib/          # Cliente de Supabase y funciones para reportes, fotos y funcionarios
 public/           # Archivos que se copian tal cual (favicon)
 supabase/
 └── migrations/   # Esquema de la base de datos: tablas, vistas, permisos y funciones
@@ -87,13 +109,22 @@ supabase/
 
 ## Despliegue
 
-El proyecto se publica en Netlify. El comando de build es `npm run build` y la carpeta a publicar es `dist`. Las variables de entorno de Supabase se configuran en el panel de Netlify.
+El proyecto se publica en Cloudflare (Workers con archivos estáticos, configurado en `wrangler.jsonc`):
+
+```bash
+npm run deploy   # = vite build && wrangler deploy
+```
+
+La primera vez pide iniciar sesión en Cloudflare con `npx wrangler login`. Las variables de Supabase se toman del `.env.local` al compilar, porque Vite las mete en el código final.
+
+**Importante:** si un cambio trae migraciones nuevas, aplícalas en Supabase **antes** de publicar. La app nueva puede pedir columnas o funciones que todavía no existen.
 
 ## Próximos pasos
 
 - Panel admin: contadores por estado, buscador por título y paginación.
-- Notificaciones al ciudadano cuando su reporte cambia de estado.
-- Estadísticas de reportes por categoría y colonia.
+- Notificaciones al ciudadano cuando su reporte cambia de estado, al funcionario cuando le llega un reporte o le responden una solicitud, y al admin cuando hay solicitudes pendientes.
+- Mostrar al ciudadano la foto de evidencia cuando su reporte se resuelve.
+- Estadísticas de reportes por categoría, colonia y departamento (por ejemplo, tiempo promedio de atención).
 
 ## Autor 
 
