@@ -29,7 +29,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - **Departamentos del ayuntamiento** (Obras Públicas, Alumbrado Público, Limpia, Agua Potable, Vialidad, Parques y Jardines): cada categoría tiene un departamento y el reporte se asigna solo al crearse. Los de la categoría *Otro* los asigna el admin.
 - **Panel del funcionario** (`/funcionario`): lista de los reportes de su departamento, con filtro por estado y aviso de los que esperan aprobación. Desde el detalle del reporte puede:
   - **Publicar un avance**: el reporte pasa a *en proceso* y el ciudadano ve el comentario.
-  - **Solicitar el cierre** con evidencia: una foto, un folio interno (orden de trabajo) o los dos.
+  - **Solicitar el cierre** con una **foto** del trabajo terminado como evidencia (obligatoria).
   - **Proponer el rechazo** (duplicado, no procede…) o indicar que **no es de su departamento**.
   - El funcionario nunca cierra un reporte por su cuenta: todo eso queda como solicitud hasta que un admin la aprueba. Si la rechaza, el funcionario ve el motivo y puede mandar otra.
 - **Panel administrativo** (`/admin`) con tres pestañas:

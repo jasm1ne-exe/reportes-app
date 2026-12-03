@@ -79,6 +79,7 @@ export default function TarjetaSolicitud({ solicitud, reporte, puedeResolver = f
 
       <p className="whitespace-pre-line text-slate-700">{solicitud.comentario}</p>
 
+      {/* Ya no se pide el folio interno; esto solo sale en solicitudes viejas que lo traían */}
       {solicitud.folio_interno && (
         <p className="text-slate-700">
           <span className="font-medium">Folio interno:</span> {solicitud.folio_interno}

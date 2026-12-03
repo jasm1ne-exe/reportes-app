@@ -34,14 +34,13 @@ export function publicarAvance(reporteId, comentario) {
   });
 }
 
-// tipo: "cierre", "rechazo" o "devolucion"
-export function crearSolicitud(reporteId, tipo, comentario, fotoPath, folioInterno) {
+// tipo: "cierre", "rechazo" o "devolucion". Para "cierre" la foto es obligatoria.
+export function crearSolicitud(reporteId, tipo, comentario, fotoPath) {
   return supabase.rpc("crear_solicitud", {
     p_reporte: reporteId,
     p_tipo: tipo,
     p_comentario: comentario,
     p_foto_path: fotoPath || null,
-    p_folio_interno: folioInterno || null,
   });
 }
 
