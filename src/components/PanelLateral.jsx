@@ -21,7 +21,7 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
   return (
     // oculto: en escritorio (lg) el panel se esconde; en celular y tablet no cambia nada
     <aside
-      className={`gridgrid-cols-[1fr_auto] gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 pt-3 pb-2 [grid-template-areas:'marca_usuario'_'filtros_filtros'] sm:gap-x-4 sm:gap-y-3.5 sm:px-6 sm:py-4 lg:relative lg:h-full lg:min-h-0 lg:w-80 lg:shrink-0 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:overflow-hidden lg:border-r lg:border-b-0 lg:px-5 lg:pt-7 lg:pb-6 lg:[grid-template-areas:'marca'_'filtros'_'reportar'_'usuario'] ${
+      className={`grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 pt-3 pb-2 [grid-template-areas:'marca_usuario'_'filtros_filtros'] sm:gap-x-4 sm:gap-y-3.5 sm:px-6 sm:py-4 lg:relative lg:h-full lg:min-h-0 lg:w-80 lg:shrink-0 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:overflow-hidden lg:border-r lg:border-b-0 lg:px-5 lg:pt-7 lg:pb-6 lg:[grid-template-areas:'marca'_'filtros'_'reportar'_'usuario'] ${
         oculto ? "lg:hidden" : ""
       }`}
     >
