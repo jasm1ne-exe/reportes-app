@@ -272,7 +272,7 @@ export default function MapView({
       >
         {/* Selector de mapa base. Va arriba a la derecha porque los avisos se pegan a la izquierda.
             Calles y Claro son mapas vectoriales de OpenFreeMap (gratis, sin clave y nítidos en
-            cualquier zoom). Claro es el inicial porque ahí resaltan más los reportes. */}
+            cualquier zoom). Satélite es el inicial (el que tiene "checked"). */}
         <LayersControl position="topright">
           <LayersControl.BaseLayer name="Calles">
             {/* Colorido y con más detalle (tiendas, escuelas...) para ubicarse mejor */}
@@ -281,13 +281,13 @@ export default function MapView({
               attribution={CREDITOS_OPENFREEMAP}
             />
           </LayersControl.BaseLayer>
-          <LayersControl.BaseLayer checked name="Claro">
+          <LayersControl.BaseLayer name="Claro">
             <CapaVectorial
               style="https://tiles.openfreemap.org/styles/positron"
               attribution={CREDITOS_OPENFREEMAP}
             />
           </LayersControl.BaseLayer>
-          <LayersControl.BaseLayer name="Satélite">
+          <LayersControl.BaseLayer checked name="Satélite">
             <TileLayer
               attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community"
               url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
