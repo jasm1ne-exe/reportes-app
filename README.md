@@ -23,7 +23,7 @@ El proyecto está pensado inicialmente para **Magdalena, Jalisco (México)**, au
 - Página pública `/seguimiento` donde cualquiera, con o sin cuenta, consulta el estado y el historial de su reporte usando el folio.
 - Marcadores con el **ícono y color de su categoría** y un indicador de estado (punto oscuro = en revisión o en proceso, palomita verde = resuelto), con leyenda en la versión de escritorio.
 - Filtro de reportes por categoría en el mapa.
-- Página de detalle de cada reporte con su **historial** de cambios y los comentarios del municipio.
+- Página de detalle de cada reporte con su **historial** de cambios. El historial dice quién hizo cada paso, sin mostrar nombres de personas: a qué departamento se asignó (o reasignó), los avances de ese departamento, los mensajes de la administración y, al final, que el departamento envió la evidencia y la administración aprobó el cierre.
 - Registro con confirmación por correo, inicio y cierre de sesión, y recuperación de contraseña.
 - Los reportes se pueden enviar **con o sin cuenta**; si hay sesión, el reporte queda asociado al usuario.
 - **Departamentos del ayuntamiento** (Obras Públicas, Alumbrado Público, Limpia, Agua Potable, Vialidad, Parques y Jardines): cada categoría tiene un departamento y el reporte se asigna solo al crearse. Los de la categoría *Otro* los asigna el admin.

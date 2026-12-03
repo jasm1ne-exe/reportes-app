@@ -29,7 +29,7 @@ export function cargarReportesMapa() {
 // Admins y funcionarios lo leen de la tabla (datos exactos, departamento y
 // solicitudes); los demás, de la vista pública.
 export function cargarReporte(id, leerTabla = false) {
-  let columnas = `${COLUMNAS_REPORTE}, direccion, actualizaciones (id, estado, comentario, created_at)`;
+  let columnas = `${COLUMNAS_REPORTE}, direccion, actualizaciones (id, estado, comentario, created_at, tipo, origen, solicitud_id, departamento:departamentos (nombre))`;
   // La vista pública no tiene estas columnas, por eso solo se piden de la tabla.
   // Las solicitudes van de la más nueva a la más vieja.
   if (leerTabla) {
