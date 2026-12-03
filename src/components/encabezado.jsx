@@ -9,7 +9,7 @@ export default function Encabezado() {
       <Link to="/" className="flex min-w-0 items-center gap-2 text-sm font-bold sm:text-lg">
         <MapPin className="h-5 w-5 shrink-0 text-marca-600" />
         <span className="truncate">
-          Sistema web de gestion y monitoreo de reportes ciudadanos
+          SeñalaMX
           <span className="hidden sm:inline"> MGD, JAL</span>
         </span>
       </Link>

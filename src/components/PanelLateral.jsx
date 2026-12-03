@@ -11,12 +11,15 @@ import FiltroCategorias from "./FiltroCategorias";
 // En las clases [grid-template-areas:...] el "_" es un espacio y cada '...' es un renglón.
 // En lg la fila de filtros es minmax(0,1fr): toma el espacio que sobra y si no alcanza
 // hace scroll por dentro, así "Reportar" y el usuario siempre se ven abajo.
-export default function PanelLateral({ categorias, filtro, onCambiarFiltro, formAbierto, onReportar }) {
+export default function PanelLateral({ categorias, filtro, onCambiarFiltro, formAbierto, onReportar, oculto }) {
   const { esAdmin } = useAuth();
 
   return (
+    // oculto: en escritorio (lg) el panel se esconde; en celular y tablet no cambia nada
     <aside
-      className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 pt-3 pb-2 [grid-template-areas:'marca_usuario'_'filtros_filtros'] sm:gap-x-4 sm:gap-y-3.5 sm:px-6 sm:py-4 lg:relative lg:h-full lg:min-h-0 lg:w-80 lg:shrink-0 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:overflow-hidden lg:border-r lg:border-b-0 lg:px-5 lg:pt-7 lg:pb-6 lg:[grid-template-areas:'marca'_'filtros'_'reportar'_'usuario']"
+      className={`gridgrid-cols-[1fr_auto] gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 pt-3 pb-2 [grid-template-areas:'marca_usuario'_'filtros_filtros'] sm:gap-x-4 sm:gap-y-3.5 sm:px-6 sm:py-4 lg:relative lg:h-full lg:min-h-0 lg:w-80 lg:shrink-0 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:overflow-hidden lg:border-r lg:border-b-0 lg:px-5 lg:pt-7 lg:pb-6 lg:[grid-template-areas:'marca'_'filtros'_'reportar'_'usuario'] ${
+        oculto ? "lg:hidden" : ""
+      }`}
     >
       {/* Marca. min-w-0 deja que el título baje de renglón en vez de empujar al usuario */}
       <Link
@@ -30,11 +33,7 @@ export default function PanelLateral({ categorias, filtro, onCambiarFiltro, form
             desde sm vuelven a ir uno debajo del otro */}
         <span className="flex min-w-0 items-baseline gap-1.5 sm:block">
           <h1 className="truncate text-sm leading-snug font-bold sm:overflow-visible sm:text-[17px] sm:leading-tight sm:whitespace-normal lg:text-[19px]">
-            {/* En celular va el título corto para que quepa en un renglón */}
-            <span className="sm:hidden">Reportes ciudadanos</span>
-            <span className="hidden sm:inline">
-              Sistema web de gestion y monitoreo de reportes ciudadanos
-            </span>
+            SeñalaMX
           </h1>
           <span className="shrink-0 text-[11px] font-semibold tracking-wide text-slate-500 sm:block sm:text-[13px]">
             MGD, JAL

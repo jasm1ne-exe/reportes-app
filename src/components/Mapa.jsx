@@ -84,6 +84,18 @@ function EnfocarPin({ position, activo }) {
   return null;
 }
 
+// Al esconder o mostrar el panel lateral el mapa cambia de ancho.
+// Leaflet solo se entera cuando cambia el tamaño de la ventana, así que hay que avisarle.
+function AjustarTamano({ panelOculto }) {
+  const map = useMap();
+
+  useEffect(() => {
+    map.invalidateSize();
+  }, [panelOculto, map]);
+
+  return null;
+}
+
 // Con el formulario abierto, tocar el mapa mueve el pin a ese punto
 function SelectorUbicacion({ activo, onSeleccionar }) {
   useMapEvents({
@@ -122,6 +134,7 @@ export default function MapView({
   onCambiarFiltro,
   formAbierto,
   onCambiarFormAbierto,
+  panelOculto,
 }) {
   const [position, setPosition] = useState(DEFAULT_POSITION);
   // Centro del mapa: solo cambia con la geolocalización, no al arrastrar el marcador
@@ -293,6 +306,7 @@ export default function MapView({
 
         <MapUpdater position={center} />
         <EnfocarPin position={position} activo={formAbierto} />
+        <AjustarTamano panelOculto={panelOculto} />
         <SelectorUbicacion
           activo={formAbierto}
           onSeleccionar={seleccionarUbicacion}
