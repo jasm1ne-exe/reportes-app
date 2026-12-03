@@ -172,8 +172,8 @@ export default function DetalleReporte() {
 
           {esAdmin && (
             <FormularioActualizacion
-              // key: tras aprobar una solicitud el estado cambia y el select se reinicia
-              key={reporte.estado}
+              // key: si cambia el estado o el departamento, las opciones cambian y el select se reinicia
+              key={`${reporte.estado}-${reporte.departamento_id}`}
               reporte={reporte}
               onPublicado={recargar}
             />
